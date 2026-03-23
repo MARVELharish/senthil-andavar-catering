@@ -1,0 +1,78 @@
+@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600&family=Lato:wght@300;400;700;900&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --radius: 0.5rem;
+
+    /* Warm parchment #F3E9D7 */
+    --background: 0.931 0.029 80;
+    --foreground: 0.237 0.04 55;
+
+    /* Card: slightly warmer than background */
+    --card: 0.96 0.02 80;
+    --card-foreground: 0.237 0.04 55;
+
+    --popover: 0.96 0.02 80;
+    --popover-foreground: 0.237 0.04 55;
+
+    /* Primary: amber gold #C8922E */
+    --primary: 0.664 0.135 65;
+    --primary-foreground: 0.985 0 0;
+
+    /* Secondary: soft tan */
+    --secondary: 0.88 0.025 78;
+    --secondary-foreground: 0.237 0.04 55;
+
+    --muted: 0.89 0.02 78;
+    --muted-foreground: 0.5 0.03 60;
+
+    /* Accent: warm amber */
+    --accent: 0.88 0.035 72;
+    --accent-foreground: 0.237 0.04 55;
+
+    --destructive: 0.577 0.245 27.325;
+    --destructive-foreground: 0.985 0 0;
+
+    /* Tan borders #D8C7AA */
+    --border: 0.825 0.035 78;
+    --input: 0.825 0.035 78;
+    --ring: 0.664 0.135 65;
+
+    --chart-1: 0.664 0.135 65;
+    --chart-2: 0.45 0.085 52;
+    --chart-3: 0.412 0.085 52;
+    --chart-4: 0.75 0.1 70;
+    --chart-5: 0.55 0.06 58;
+
+    /* Custom semantic tokens */
+    --hero-dark: 0.135 0.025 50;
+    --footer-brown: 0.412 0.085 52;
+    --deep-brown: 0.237 0.04 55;
+    --amber-gold: 0.664 0.135 65;
+    --parchment: 0.931 0.029 80;
+    --tan-border: 0.825 0.035 78;
+  }
+
+  * {
+    border-color: oklch(var(--border));
+  }
+
+  body {
+    background-color: oklch(var(--background));
+    color: oklch(var(--foreground));
+    font-family: "Lato", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5 {
+    font-family: "Playfair Display", serif;
+  }
+}
