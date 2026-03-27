@@ -15,16 +15,14 @@ actor {
   include MixinAuthorization(accessControlState);
   include MixinStorage();
 
-  // Kept for upgrade compatibility (was stable in previous version)
-  stable var adminClaimed = true;
-
-  // Hardcoded admin principal
-  let ADMIN_PRINCIPAL : Principal = Principal.fromText("c2zhr-ynwr6-qregq-sbwbh-kb3tw-bpoil-edos3-e2es4-3s5t3-rtk62-gqe");
-
-  // Register the admin principal on every startup
-  accessControlState.userRoles.remove(ADMIN_PRINCIPAL);
-  accessControlState.userRoles.add(ADMIN_PRINCIPAL, #admin);
-  accessControlState.adminAssigned := true;
+  public shared ({ caller }) func adminLogin(email : Text, password : Text) : async Bool {
+    if (email == "marvelharish17@gmail.com" and password == "HarisHcareer^7") {
+      accessControlState.userRoles.add(caller, #admin);
+      return true;
+    } else {
+      return false;
+    };
+  };
 
   // -----------   Menu Item Store   -----------
   type MenuItem = {

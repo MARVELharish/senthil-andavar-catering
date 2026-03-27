@@ -72,6 +72,7 @@ export interface backendInterface {
     getPhoto(id: bigint): Promise<GalleryPhoto>;
     getService(id: bigint): Promise<Service>;
     getTestimonial(id: bigint): Promise<Testimonial>;
+    adminLogin(email: string, password: string): Promise<boolean>;
     hasAdminBeenClaimed(): Promise<boolean>;
     isCallerAdmin(): Promise<boolean>;
     submitBookingInquiry(inquiry: BookingInquiry): Promise<bigint>;

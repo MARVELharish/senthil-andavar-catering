@@ -13,11 +13,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import {
   BookOpen,
+  Eye,
+  EyeOff,
   Loader2,
   LogIn,
+  LogOut,
   Pencil,
   Plus,
-  ShieldX,
   Star,
   Trash2,
 } from "lucide-react";
@@ -32,73 +34,112 @@ import type {
 } from "../backend";
 import { ExternalBlob } from "../backend";
 import { useActor } from "../hooks/useActor";
-import { useInternetIdentity } from "../hooks/useInternetIdentity";
 
 type BackendActor = import("../backend").backendInterface;
 
 // ─── Login Prompt ─────────────────────────────────────────────────────────────
-function LoginPrompt() {
-  const { login, isLoggingIn } = useInternetIdentity();
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-background">
-      <div className="text-center max-w-md px-6">
-        <h1 className="font-serif text-4xl font-bold text-deep-brown mb-4">
-          Admin Panel
-        </h1>
-        <p className="font-sans text-muted-foreground mb-8">
-          Sign in to manage your website content.
-        </p>
-        <Button
-          onClick={login}
-          disabled={isLoggingIn}
-          className="bg-amber-gold hover:bg-amber-gold/90 text-white font-sans font-bold uppercase tracking-widest px-8"
-          data-ocid="admin.primary_button"
-        >
-          {isLoggingIn ? (
-            <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Signing In...
-            </>
-          ) : (
-            <>
-              <LogIn className="mr-2 h-4 w-4" /> Sign In to Admin
-            </>
-          )}
-        </Button>
-      </div>
-    </div>
-  );
-}
+function LoginPrompt({ onLoginSuccess }: { onLoginSuccess: (actor: BackendActor) => void }) {
+  const { actor } = useActor();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-// ─── Access Denied ────────────────────────────────────────────────────────────
-function AccessDenied() {
-  const { clear } = useInternetIdentity();
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!actor) {
+      toast.error("Connecting to backend, please try again.");
+      return;
+    }
+    setLoading(true);
+    try {
+      const success = await actor.adminLogin(email, password);
+      if (success) {
+        toast.success("Welcome back!");
+        onLoginSuccess(actor);
+      } else {
+        toast.error("Invalid email or password.");
+      }
+    } catch {
+      toast.error("Login failed. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-background">
       <motion.div
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="text-center max-w-md px-6"
+        className="w-full max-w-md px-6"
       >
-        <div className="flex justify-center mb-6">
-          <div className="w-16 h-16 rounded-full bg-destructive/10 flex items-center justify-center">
-            <ShieldX size={32} className="text-destructive" />
-          </div>
+        <div className="text-center mb-8">
+          <h1 className="font-serif text-4xl font-bold text-deep-brown mb-2">
+            Admin Panel
+          </h1>
+          <p className="font-sans text-muted-foreground">
+            Sign in to manage your website content.
+          </p>
         </div>
-        <h1 className="font-serif text-4xl font-bold text-deep-brown mb-4">
-          Access Denied
-        </h1>
-        <p className="font-sans text-muted-foreground mb-8">
-          Your account does not have admin privileges.
-        </p>
-        <Button
-          variant="outline"
-          onClick={clear}
-          className="border-tan-border"
-          data-ocid="admin.secondary_button"
+        <form
+          onSubmit={handleLogin}
+          className="bg-card border border-tan-border rounded-2xl p-8 shadow-lg space-y-5"
         >
-          Sign Out
-        </Button>
+          <div className="space-y-1">
+            <Label className="font-sans text-xs uppercase tracking-widest text-muted-foreground">
+              Email
+            </Label>
+            <Input
+              type="email"
+              placeholder="admin@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              data-ocid="admin.email_input"
+            />
+          </div>
+          <div className="space-y-1">
+            <Label className="font-sans text-xs uppercase tracking-widest text-muted-foreground">
+              Password
+            </Label>
+            <div className="relative">
+              <Input
+                type={showPassword ? "text" : "password"}
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                data-ocid="admin.password_input"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((p) => !p)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                data-ocid="admin.toggle_password"
+              >
+                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            </div>
+          </div>
+          <Button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-amber-gold hover:bg-amber-gold/90 text-white font-sans font-bold uppercase tracking-widest"
+            data-ocid="admin.primary_button"
+          >
+            {loading ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Signing In...
+              </>
+            ) : (
+              <>
+                <LogIn className="mr-2 h-4 w-4" /> Sign In
+              </>
+            )}
+          </Button>
+        </form>
       </motion.div>
     </div>
   );
@@ -1210,34 +1251,27 @@ function BookingsTab({ actor }: { actor: BackendActor }) {
 // ─── Main Admin Page ───────────────────────────────────────────────────────────
 export default function Admin() {
   const { actor, isFetching } = useActor();
-  const { identity, clear } = useInternetIdentity();
-  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
-  const [checkingAdmin, setCheckingAdmin] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [loggedInActor, setLoggedInActor] = useState<BackendActor | null>(null);
 
-  const checkAdminStatus = useCallback(async () => {
-    if (!actor || isFetching) return;
-    setCheckingAdmin(true);
-    try {
-      const result = await actor.isCallerAdmin();
-      setIsAdmin(result);
-    } catch {
-      setIsAdmin(false);
-    } finally {
-      setCheckingAdmin(false);
-    }
-  }, [actor, isFetching]);
+  const handleLoginSuccess = useCallback((authenticatedActor: BackendActor) => {
+    setLoggedInActor(authenticatedActor);
+    setIsLoggedIn(true);
+  }, []);
 
-  useEffect(() => {
-    if (identity) {
-      checkAdminStatus();
-    }
-  }, [identity, checkAdminStatus]);
+  const handleLogout = useCallback(() => {
+    setIsLoggedIn(false);
+    setLoggedInActor(null);
+    toast.success("Signed out successfully.");
+  }, []);
 
-  // Not signed in — show login
-  if (!identity) return <LoginPrompt />;
+  // Show login form if not logged in
+  if (!isLoggedIn) {
+    return <LoginPrompt onLoginSuccess={handleLoginSuccess} />;
+  }
 
-  // Checking or actor loading
-  if (checkingAdmin || isFetching || isAdmin === null) {
+  // Actor loading
+  if (isFetching || !loggedInActor) {
     return (
       <div
         className="min-h-screen flex items-center justify-center bg-background"
@@ -1247,9 +1281,6 @@ export default function Admin() {
       </div>
     );
   }
-
-  // Not admin — access denied
-  if (!isAdmin) return <AccessDenied />;
 
   // Admin panel
   return (
@@ -1269,16 +1300,16 @@ export default function Admin() {
           </div>
           <div className="flex items-center gap-3">
             <span className="font-sans text-sm text-muted-foreground">
-              {identity.getPrincipal().toString().slice(0, 12)}...
+              marvelharish17@gmail.com
             </span>
             <Button
               variant="outline"
               size="sm"
-              onClick={clear}
+              onClick={handleLogout}
               className="border-tan-border"
               data-ocid="admin.secondary_button"
             >
-              Sign Out
+              <LogOut size={14} className="mr-1" /> Sign Out
             </Button>
           </div>
         </div>
@@ -1329,19 +1360,19 @@ export default function Admin() {
               </TabsTrigger>
             </TabsList>
             <TabsContent value="menu">
-              <MenuTab actor={actor!} />
+              <MenuTab actor={loggedInActor} />
             </TabsContent>
             <TabsContent value="services">
-              <ServicesTab actor={actor!} />
+              <ServicesTab actor={loggedInActor} />
             </TabsContent>
             <TabsContent value="gallery">
-              <GalleryTab actor={actor!} />
+              <GalleryTab actor={loggedInActor} />
             </TabsContent>
             <TabsContent value="testimonials">
-              <TestimonialsTab actor={actor!} />
+              <TestimonialsTab actor={loggedInActor} />
             </TabsContent>
             <TabsContent value="bookings">
-              <BookingsTab actor={actor!} />
+              <BookingsTab actor={loggedInActor} />
             </TabsContent>
           </Tabs>
         </motion.div>
